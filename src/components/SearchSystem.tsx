@@ -33,6 +33,16 @@ export default function SearchSystem({ onSearch }: SearchSystemProps) {
     try {
       const searchData = await onSearch(query);
       setResults(searchData);
+
+      // Pendo Track Event: hybrid search executed via manual query
+      (window as any).pendo?.track("hybrid_search_executed", {
+        query: query.substring(0, 200),
+        resultsCount: searchData.hits.length,
+        matchedNodesCount: searchData.matchedNodes.length,
+        topHitScore: searchData.hits[0]?.hybridScore || 0,
+        hasAiSynthesis: !!searchData.aiSynthesis,
+        searchSource: "manual"
+      });
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,6 +57,15 @@ export default function SearchSystem({ onSearch }: SearchSystemProps) {
       onSearch(q).then(res => {
         setResults(res);
         setSearching(false);
+
+        // Pendo Track Event: preset search query executed
+        (window as any).pendo?.track("preset_search_executed", {
+          presetQuery: q.substring(0, 200),
+          resultsCount: res.hits.length,
+          matchedNodesCount: res.matchedNodes.length,
+          topHitScore: res.hits[0]?.hybridScore || 0,
+          hasAiSynthesis: !!res.aiSynthesis
+        });
       });
     }, 100);
   };
