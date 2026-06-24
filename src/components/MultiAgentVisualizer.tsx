@@ -17,16 +17,33 @@ export default function MultiAgentVisualizer({ onRunCollaboration }: MultiAgentV
   const [loading, setLoading] = useState(false);
   const [activeSession, setActiveSession] = useState<CollaborationSession | null>(null);
   const [activeStepIdx, setActiveStepIdx] = useState<number>(-1);
+  const [conversationId] = useState(() => crypto.randomUUID());
 
   // Trigger A2A Agent communication cascade
-  const handleTrigger = async (queryText: string) => {
+  const handleTrigger = async (queryText: string, isSuggested = false) => {
     setLoading(true);
     setActiveStepIdx(-1);
     setActiveSession(null);
+
+    window.pendo.trackAgent("prompt", {
+      agentId: "pKc3_u0FZbPFyUa1rnXZjB9lOQI",
+      conversationId,
+      messageId: crypto.randomUUID(),
+      content: queryText,
+      suggestedPrompt: isSuggested,
+    });
+
     try {
       // Simulate real-time stepping for breathtaking visual layout mechanics
       const result = await onRunCollaboration(queryText);
       setActiveSession(result);
+
+      window.pendo.trackAgent("agent_response", {
+        agentId: "pKc3_u0FZbPFyUa1rnXZjB9lOQI",
+        conversationId,
+        messageId: crypto.randomUUID(),
+        content: result.finalAnswer,
+      });
 
       // Cascade stepping
       for (let i = 0; i < result.steps.length; i++) {
@@ -111,7 +128,7 @@ export default function MultiAgentVisualizer({ onRunCollaboration }: MultiAgentV
                   key={idx}
                   onClick={() => {
                     setCustomQuery(q);
-                    handleTrigger(q);
+                    handleTrigger(q, true);
                   }}
                   disabled={loading}
                   className="py-1 px-3 bg-[#161618] border border-white/5 rounded-md text-[11px] text-slate-300 hover:border-blue-500/50 hover:text-white transition-colors text-left cursor-pointer"

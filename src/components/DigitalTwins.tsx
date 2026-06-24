@@ -12,6 +12,7 @@ export default function DigitalTwins({ twins, onAskTwin }: DigitalTwinsProps) {
   const [chatQuestion, setChatQuestion] = useState("");
   const [chatHistory, setChatHistory] = useState<Record<string, { role: "user" | "twin"; text: string }[]>>({});
   const [asking, setAsking] = useState(false);
+  const [conversationId] = useState(() => crypto.randomUUID());
 
   const selectedTwin = twins.find(t => t.id === selectedTwinId);
 
@@ -19,8 +20,16 @@ export default function DigitalTwins({ twins, onAskTwin }: DigitalTwinsProps) {
     if (!chatQuestion.trim() || !selectedTwinId) return;
     
     const input = chatQuestion;
+    const promptMessageId = crypto.randomUUID();
     setChatQuestion("");
     setAsking(true);
+
+    window.pendo.trackAgent("prompt", {
+      agentId: "QagiE0tSo-nxwaRV-ULZbwfF7Ns",
+      conversationId,
+      messageId: promptMessageId,
+      content: input,
+    });
 
     // Append user message immediately
     const twinHistory = chatHistory[selectedTwinId] || [];
@@ -29,6 +38,14 @@ export default function DigitalTwins({ twins, onAskTwin }: DigitalTwinsProps) {
 
     try {
       const responseText = await onAskTwin(selectedTwinId, input);
+
+      window.pendo.trackAgent("agent_response", {
+        agentId: "QagiE0tSo-nxwaRV-ULZbwfF7Ns",
+        conversationId,
+        messageId: crypto.randomUUID(),
+        content: responseText,
+      });
+
       setChatHistory(prev => ({
         ...prev,
         [selectedTwinId]: [...(prev[selectedTwinId] || []), { role: "twin" as const, text: responseText }]
