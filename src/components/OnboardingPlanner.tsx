@@ -38,6 +38,20 @@ export default function OnboardingPlanner({ onGeneratePlan }: OnboardingPlannerP
     try {
       const gPlan = await onGeneratePlan(roleToGen, selectedSystems);
       setPlan(gPlan);
+
+      // Pendo Track Event: onboarding plan generated
+      (window as any).pendo?.track("onboarding_plan_generated", {
+        roleName: roleToGen,
+        focusSystems: selectedSystems.join(", "),
+        focusSystemsCount: selectedSystems.length,
+        durationDays: gPlan.durationDays,
+        learningPathWeeks: gPlan.learningPath.length,
+        requiredDocumentsCount: gPlan.requiredDocuments.length,
+        requiredMeetingsCount: gPlan.requiredMeetings.length,
+        recommendedExpertsCount: gPlan.recommendedExperts.length,
+        milestonesCount: gPlan.milestones.length,
+        isPresetRole: SAMPLE_ROLES.includes(roleToGen)
+      });
     } catch (err) {
       console.error(err);
     } finally {

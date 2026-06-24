@@ -50,12 +50,26 @@ export default function IngestionPanel({ documents, onIngestDocument }: Ingestio
 
     setUploading(true);
     try {
-      await onIngestDocument({
+      const result = await onIngestDocument({
         title,
         type,
         content,
         author: author || "System Ingestion Administrator"
       });
+
+      // Pendo Track Event: document ingested via manual form submission
+      (window as any).pendo?.track("document_ingested", {
+        documentId: result.id,
+        documentTitle: result.title,
+        documentType: result.type,
+        author: result.author,
+        contentLength: content.length,
+        parseStatus: result.status,
+        entitiesCount: result.entitiesCount || 0,
+        relationshipsCount: result.relationshipsCount || 0,
+        ingestionSource: "manual"
+      });
+
       // Clear forms
       setTitle("");
       setContent("");
@@ -70,11 +84,21 @@ export default function IngestionPanel({ documents, onIngestDocument }: Ingestio
   const handleApplyTemplate = async (template: typeof TEMPLATE_DOCS[0]) => {
     setUploading(true);
     try {
-      await onIngestDocument({
+      const result = await onIngestDocument({
         title: template.title,
         type: template.type,
         content: template.content,
         author: template.author
+      });
+
+      // Pendo Track Event: template document ingested
+      (window as any).pendo?.track("template_document_ingested", {
+        templateTitle: template.title,
+        templateType: template.type,
+        templateAuthor: template.author,
+        parseStatus: result.status,
+        entitiesCount: result.entitiesCount || 0,
+        relationshipsCount: result.relationshipsCount || 0
       });
     } catch (err) {
       console.error(err);

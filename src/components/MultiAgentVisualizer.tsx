@@ -33,6 +33,17 @@ export default function MultiAgentVisualizer({ onRunCollaboration }: MultiAgentV
         await new Promise((resolve) => setTimeout(resolve, 850));
         setActiveStepIdx(i);
       }
+
+      // Pendo Track Event: multi-agent collaboration completed
+      const isPreset = PRESET_QUERIES.includes(queryText);
+      (window as any).pendo?.track("multi_agent_collaboration_completed", {
+        query: queryText.substring(0, 200),
+        querySource: isPreset ? "preset" : "custom",
+        stepsCount: result.steps.length,
+        agentsInvolved: result.steps.map(s => s.agent).join(", "),
+        finalAnswerLength: result.finalAnswer?.length || 0,
+        isPresetQuery: isPreset
+      });
     } catch (e) {
       console.error(e);
     } finally {

@@ -33,6 +33,18 @@ export default function DigitalTwins({ twins, onAskTwin }: DigitalTwinsProps) {
         ...prev,
         [selectedTwinId]: [...(prev[selectedTwinId] || []), { role: "twin" as const, text: responseText }]
       }));
+
+      // Pendo Track Event: digital twin question asked and answered
+      (window as any).pendo?.track("digital_twin_question_asked", {
+        twinId: selectedTwinId,
+        twinName: selectedTwin?.name,
+        twinRole: selectedTwin?.role,
+        question: input.substring(0, 200),
+        questionLength: input.length,
+        responseLength: responseText.length,
+        isPresetQuestion: input === getPresetQuestion(selectedTwinId),
+        conversationLength: updatedHistory.length + 1
+      });
     } catch (e) {
       console.error(e);
       setChatHistory(prev => ({
